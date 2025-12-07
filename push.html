@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOBLE Alerts</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #000;
+      color: #c5b358;
+      text-align: center;
+      padding: 50px;
+    }
+
+    h1 {
+      font-size: 2.5em;
+      font-weight: bolder;
+      margin-bottom: 40px;
+    }
+
+    /* --- ALERT BOX --- */
+    #alertBox {
+      display: none;
+      border: 3px solid #c5b358;
+      background: #111;
+      padding: 25px;
+      border-radius: 15px;
+      max-width: 500px;
+      margin: 0 auto 30px auto;
+      box-shadow: 0 0 20px #c5b358;
+      position: relative;
+      animation: slideDown 1s ease;
+    }
+
+    #alertBox img {
+      max-width: 100px;
+      display: block;
+      margin: 0 auto 15px auto;
+    }
+
+    #alertBox p {
+      font-weight: bolder;
+      font-size: 1.3em;
+      color: #c5b358;
+    }
+
+    #alertBox button {
+      margin-top: 20px;
+      padding: 12px 25px;
+      background: #c5b358;
+      color: #000;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    #alertBox button:hover {
+      background: #e0d28c;
+    }
+
+    @keyframes slideDown {
+      0% { transform: translateY(-200px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    #status {
+      margin-top: 15px;
+      font-size: 1em;
+      color: #c5b358;
+    }
+  </style>
+</head>
+<body>
+  <h1>NOBLE Alerts</h1>
+
+  <!-- Custom Alert Box -->
+  <div id="alertBox">
+    <img src="https://via.placeholder.com/100" alt="School Logo">
+    <p id="alertMessage"><strong>Winter Athletic Season has started!</strong> Check the schedule and updates.</p>
+    <button onclick="closeAlert()">Dismiss</button>
+  </div>
+
+  <p id="status"></p>
+
+  <script>
+    const alertBox = document.getElementById('alertBox');
+    const alertMessage = document.getElementById('alertMessage');
+    const statusEl = document.getElementById('status');
+
+    // --- Show / Close Alert ---
+    function showAlert(message) {
+      alertMessage.innerHTML = message;
+      alertBox.style.display = 'block';
+    }
+
+    function closeAlert() {
+      alertBox.style.display = 'none';
+    }
+
+    // --- Push Notifications ---
+    function showNotification(title, body) {
+      if (Notification.permission === "granted") {
+        new Notification(title, {
+          body,
+          icon: "https://via.placeholder.com/100" // Replace with school logo if desired
+        });
+      }
+    }
+
+    // --- Automatically show alert and enable notifications ---
+    document.addEventListener("DOMContentLoaded", async function() {
+      // Show alert immediately
+      showAlert("<strong>Winter Athletic Season has started!</strong> Check the schedule and updates.");
+
+      // Request notification permission automatically
+      if ("Notification" in window) {
+        let permission = Notification.permission;
+        if (permission === "default") {
+          permission = await Notification.requestPermission();
+        }
+
+        if (permission === "granted") {
+          localStorage.setItem('nobleAlerts', 'true');
+          statusEl.textContent = "NOBLE Alerts Enabled!";
+          showNotification("NOBLE Alerts", "Winter Athletic Season has started! Check the schedule and updates.");
+        } else {
+          statusEl.textContent = "Notifications not allowed.";
+        }
+      } else {
+        statusEl.textContent = "Your browser does not support notifications.";
+      }
+    });
+  </script>
+</body>
+</html>
